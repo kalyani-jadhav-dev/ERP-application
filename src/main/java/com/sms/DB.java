@@ -22,9 +22,9 @@ public class DB {
     // ---------- CONFIG ----------
     static final String URL  = env("DB_URL",  "jdbc:postgresql://localhost:5432/sms_db");
     static final String USER = env("DB_USER", "postgres");
-    static final String PASS = env("DB_PASS", "Kalyani@12345");           // <-- your postgres password
-    public static final String RZP_KEY = env("RAZORPAY_KEY_ID", "rzp_test_U828p5cRro5PuF"); // <-- Razorpay TEST key id
-    static final String RZP_SECRET = env("RAZORPAY_KEY_SECRET", "E1Y4AcDEZRaVQ74hJajhAR0u");    // <-- Razorpay TEST secret
+    static final String PASS = env("DB_PASS", "");           // <-- your postgres password
+    public static final String RZP_KEY = env("RAZORPAY_KEY_ID", ""); // <-- Razorpay TEST key id
+    static final String RZP_SECRET = env("RAZORPAY_KEY_SECRET", "");    // <-- Razorpay TEST secret
     // ----------------------------
 
     static { ensureSchema(); }
