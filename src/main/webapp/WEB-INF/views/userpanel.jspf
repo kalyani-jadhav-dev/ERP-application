@@ -1,0 +1,68 @@
+<%-- Shared "add + list people" panel. Needs: panelRole (STUDENT/TEACHER), panelTarget (admin/teacher), panelTab, userList --%>
+<c:set var="isStu" value="${panelRole == 'STUDENT'}"/>
+<c:set var="label" value="${isStu ? 'Student' : 'Teacher'}"/>
+<div class="split">
+  <div class="card">
+    <div class="card-head"><div><h3>Add ${label}</h3><p class="sub">Create a login for the ${fn:toLowerCase(label)}. Share the email &amp; password with them.</p></div></div>
+    <form method="post" action="${ctx}/${panelTarget}" class="form-stack">
+      <input type="hidden" name="action" value="addUser">
+      <input type="hidden" name="role" value="${panelRole}">
+      <input type="hidden" name="tab" value="${panelTab}">
+      <div class="field"><label>Full name</label><input name="name" placeholder="e.g. Rohan Patil" required></div>
+      <div class="field"><label>Email</label><input type="email" name="email" placeholder="name@college.com" required></div>
+      <div class="field"><label>Password</label><input type="password" name="password" placeholder="Min 6 characters" minlength="6" required></div>
+      <div class="field"><label>Mobile (optional)</label><input name="phone" placeholder="10 digits" pattern="[0-9]{10}" maxlength="10"></div>
+      <c:if test="${isStu}">
+        <div class="form-grid">
+          <div class="field"><label>Course</label><input name="course" placeholder="B.Tech CE"></div>
+          <div class="field"><label>Semester</label>
+            <select name="semester"><option value="">-</option><c:forEach begin="1" end="8" var="i"><option>${i}</option></c:forEach></select></div>
+        </div>
+      </c:if>
+      <button><svg class="ic"><use href="#i-plus"/></svg>Add ${label}</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div><h3>All ${label}s</h3><p class="sub">${total} total<c:if test="${not empty q}"> matching "<c:out value="${q}"/>"</c:if></p></div>
+      <form method="get" action="${ctx}/${panelTarget}">
+        <input type="hidden" name="tab" value="${panelTab}">
+        <div class="search"><svg class="ic"><use href="#i-search"/></svg><input type="search" name="q" value="${fn:escapeXml(q)}" placeholder="Search name or email, press Enter"></div>
+      </form>
+    </div>
+    <c:choose>
+      <c:when test="${empty userList}"><div class="empty"><svg class="ic"><use href="#i-users"/></svg><c:choose>
+        <c:when test="${not empty q}"><b>No match</b>No ${fn:toLowerCase(label)} found for this search.</c:when>
+        <c:otherwise><b>No ${fn:toLowerCase(label)}s yet</b>Add the first one using the form.</c:otherwise></c:choose></div></c:when>
+      <c:otherwise>
+      <div class="table-wrap"><table id="userTable">
+        <thead><tr><th>${label}</th><th>Mobile</th><c:if test="${isStu}"><th>Course</th></c:if><th>Joined</th><th></th></tr></thead>
+        <tbody>
+        <c:forEach var="u" items="${userList}">
+          <tr>
+            <td><div class="who"><div class="avatar av-${u.id % 5}"><c:out value="${fn:toUpperCase(fn:substring(u.name,0,1))}"/></div>
+              <div><b><c:out value="${u.name}"/></b><small><c:out value="${u.email}"/></small></div></div></td>
+            <td><c:out value="${empty u.phone ? '-' : u.phone}"/></td>
+            <c:if test="${isStu}"><td><c:out value="${empty u.course ? '-' : u.course}"/><c:if test="${not empty u.semester}"> <span class="badge">Sem ${u.semester}</span></c:if></td></c:if>
+            <td><fmt:formatDate value="${u.created_at}" pattern="dd MMM yyyy"/></td>
+            <td style="text-align:right">
+              <form method="post" action="${ctx}/${panelTarget}" class="inline" data-confirm="Delete ${fn:escapeXml(label)} '${fn:escapeXml(u.name)}'? Their quiz results, attendance and exam forms will be removed too.">
+                <input type="hidden" name="action" value="deleteUser"><input type="hidden" name="id" value="${u.id}"><input type="hidden" name="tab" value="${panelTab}">
+                <button class="danger sm" data-noload><svg class="ic"><use href="#i-trash"/></svg>Delete</button></form></td>
+          </tr>
+        </c:forEach>
+        </tbody></table></div>
+      <c:if test="${pageCount > 1}">
+        <c:url var="prevUrl" value="/${panelTarget}"><c:param name="tab" value="${panelTab}"/><c:param name="page" value="${pageNo - 1}"/><c:param name="q" value="${q}"/></c:url>
+        <c:url var="nextUrl" value="/${panelTarget}"><c:param name="tab" value="${panelTab}"/><c:param name="page" value="${pageNo + 1}"/><c:param name="q" value="${q}"/></c:url>
+        <div class="pager">
+          <c:if test="${pageNo > 1}"><a class="btn soft sm" href="${prevUrl}">&laquo; Prev</a></c:if>
+          <span class="sub">Page ${pageNo} of ${pageCount}</span>
+          <c:if test="${pageNo < pageCount}"><a class="btn soft sm" href="${nextUrl}">Next &raquo;</a></c:if>
+        </div>
+      </c:if>
+      </c:otherwise>
+    </c:choose>
+  </div>
+</div>

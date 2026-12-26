@@ -1,0 +1,20 @@
+<c:if test="${not empty sessionScope.user}">
+    </div>
+  </main>
+</div>
+</c:if>
+<div id="toasts"></div>
+<div class="modal-back" id="confirmModal">
+  <div class="modal">
+    <h3>Are you sure?</h3>
+    <p class="sub" id="confirmText"></p>
+    <div class="actions"><button type="button" class="ghost" data-close data-noload>Cancel</button><button type="button" class="danger" id="confirmOk" data-noload>Yes, continue</button></div>
+  </div>
+</div>
+<c:if test="${not empty sessionScope.msg}">
+  <div id="flash" hidden data-msg="<c:out value='${sessionScope.msg}'/>"></div>
+  <c:remove var="msg" scope="session"/>
+</c:if>
+<script src="${ctx}/js/app.js"></script>
+</body>
+</html>
